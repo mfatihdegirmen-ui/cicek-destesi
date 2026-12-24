@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#04010a">
-    <title>Kırmızı Sümbül & Mor Lavanta Destesi</title>
+    <title>Doğum Günün Kutlu Olsun</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
         :root {
             color-scheme: dark;
             --rose: #ff4d6d;
+            --wine-rose: #8f0024;
             --violet: #c77dff;
             --serif: "Playfair Display", Georgia, serif;
         }
@@ -238,6 +239,52 @@
             opacity: 0;
             animation: bloom-floret .7s cubic-bezier(.34, 1.56, .64, 1) forwards;
             animation-delay: var(--f-delay, 1.8s);
+        }
+
+        .rose-head {
+            position: absolute;
+            z-index: 6;
+            top: -5vmin;
+            left: 50%;
+            width: 8vmin;
+            height: 8vmin;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: rose-bloom .9s cubic-bezier(.34, 1.56, .64, 1) forwards;
+            animation-delay: var(--f-delay, 1.8s);
+            filter: drop-shadow(0 0 8px rgba(143, 0, 36, .75));
+        }
+
+        .rose-petal {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 4.2vmin;
+            height: 5.8vmin;
+            border-radius: 70% 70% 48% 48%;
+            background: radial-gradient(circle at 35% 25%, #d92d53, var(--wine-rose) 58%, #4b0013 100%);
+            transform-origin: 50% 85%;
+            box-shadow: inset 0 -1vmin 1.2vmin rgba(43, 0, 12, .45);
+        }
+
+        .rose-petal:nth-child(1) { transform: translate(-50%, -85%) rotate(-72deg) scale(.92); }
+        .rose-petal:nth-child(2) { transform: translate(-50%, -85%) rotate(-36deg) scale(.96); }
+        .rose-petal:nth-child(3) { transform: translate(-50%, -85%) rotate(0deg) scale(1); }
+        .rose-petal:nth-child(4) { transform: translate(-50%, -85%) rotate(36deg) scale(.96); }
+        .rose-petal:nth-child(5) { transform: translate(-50%, -85%) rotate(72deg) scale(.92); }
+
+        .firefly {
+            position: fixed;
+            z-index: 5;
+            left: var(--x);
+            top: var(--y);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff7a8;
+            box-shadow: 0 0 5px 2px #fff39a, 0 0 12px 4px rgba(255, 188, 56, .6);
+            pointer-events: none;
+            animation: firefly-drift var(--duration) ease-in-out var(--delay) infinite alternate;
         }
 
         .leaf {
@@ -517,6 +564,22 @@
             from { transform: translate(-50%, 0) scale(0) rotate(var(--rot, 0deg)); opacity: 0; }
             to { transform: translate(-50%, 0) scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
         }
+        @keyframes rose-bloom {
+            from { transform: translateX(-50%) scale(0) rotate(-18deg); opacity: 0; }
+            to { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes firefly-drift {
+            0%, 100% {
+                opacity: .15;
+                transform: translate3d(0, 0, 0) scale(.7);
+            }
+            25% { opacity: 1; }
+            50% {
+                opacity: .35;
+                transform: translate3d(var(--dx), var(--dy), 0) scale(1);
+            }
+            75% { opacity: 1; }
+        }
         @keyframes sway {
             from { transform: rotate(calc(var(--angle) - 1.8deg)); }
             to { transform: rotate(calc(var(--angle) + 1.8deg)); }
@@ -601,8 +664,8 @@
 <body>
     <div class="night" id="night" aria-hidden="true"></div>
     <header class="page-heading">
-        <h1>Sana, kalbimin en güzel bahçesinden</h1>
-        <p>Kırmızı Sümbül (tutkulu ve derin sevgi) &amp; Mor Lavanta (sadakat ve huzur)</p>
+        <h1>İyi ki doğdun, iyi ki varsın</h1>
+        <p>Kırmızı Sümbül, Mor Lavanta &amp; Şarap Kırmızısı Güllerle kutluyorum</p>
     </header>
 
     <button class="music-toggle" id="musicToggle" type="button" aria-label="Müziği aç" aria-pressed="false" title="Müziği aç">
@@ -613,15 +676,15 @@
         </svg>
     </button>
 
-    <main class="bouquet" id="bouquet" aria-label="Kırmızı sümbül ve mor lavanta buketi">
+    <main class="bouquet" id="bouquet" aria-label="Kırmızı sümbül, mor lavanta ve şarap kırmızısı gül buketi">
         <button class="ribbon" id="ribbon" type="button" aria-label="Sevgi mektubunu aç">
             <span class="ribbon-hint">Kurdeleye dokun</span>
         </button>
     </main>
 
     <div class="time-counter" aria-live="off">
-        <span>Seninle geçen her an...</span>
-        <strong id="elapsedTime"> hesaplanıyor</strong>
+        <span>Bu güzel günde...</span>
+        <strong id="elapsedTime">Nice mutlu, sağlıklı ve sevgi dolu yaşlara</strong>
     </div>
 
     <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
@@ -633,25 +696,27 @@
     </div>
 
     <script>
-        // Özelleştir: birlikte geçirdiğiniz başlangıç tarihi ve saati.
-        const START_DATE = "2026-01-01T00:00:00";
-
-        // Özelleştir: 10 çiçeğin notları, flowers dizisindeki sırayla eşleşir.
+        // Özelleştir: Çiçek notları, flowers dizisindeki sırayla eşleşir.
         const FLOWER_NOTES = [
-            "Gülüşün, en soğuk günlerime bile bahar getiriyor.",
-            "Yanımda olduğunda dünya biraz daha sakin, biraz daha güzel.",
-            "Kalbimin en sevdiği yer, senin yanın.",
-            "Her gün seni yeniden seçmek, en güzel alışkanlığım.",
-            "İyi ki yollarımız birbirine dokunmuş.",
-            "Sevgin içimde her gün yeniden açan bir çiçek.",
-            "Seninle küçük anlar bile kocaman mutluluklara dönüşüyor.",
-            "Gözlerinde, dönüp dolaşıp bulduğum huzur var.",
-            "Kalbimdeki en güzel hikâyenin başrolü sensin.",
-            "Sana duyduğum sevgi, her gün biraz daha derinleşiyor."
+            "Doğum günün, hayatına en güzel renkle bahar getirsin.",
+            "Yeni yaşında bütün istediğin güzellikler sana gelsin.",
+            "Gülüşünün her zaman kalbimizde en güzel ışığı taşımasını diliyorum.",
+            "Bu yaşına sağlık, huzur ve sevgiyle ulaşman dileğim.",
+            "Hayatında yeni hikâyelerin mutlulukla açılmasına içtenlik.",
+            "Sevgin, içindeki çiçekleri her gün yeniden açsın.",
+            "Seninle kutlanan küçük anlar bile kocaman mutluluklara dönüşsün.",
+            "Gözlerinde, yeni yaşının umutlarını ve huzurunu göreyim.",
+            "Bu güzel yaş, hayatındaki en güzel hikâyenin başlangıcı olsun.",
+            "Sana olan sevgim ve dileklerim her gün biraz daha büyüsün.",
+            "Şarap kırmızısı güller gibi tutkuyla ve şefkatle kutluyorum.",
+            "Her bir gül, sana bir sağlık, bir mutluluk, bir aşk diliyor.",
+            "Doğum günün geceme en güzel ateş böceklerini getirsin."
         ];
 
-        // Özelleştir: kurdeleye dokununca açılan mektubun metni.
-        const LOVE_LETTER = `Sevgilim,\n\nSen hayatıma dokunduğundan beri en sıradan günler bile içimde çiçek açıyor. Varlığın huzurum, gülüşün en sevdiğim melodi.\n\nBu buketteki her çiçek sana söylemek istediğim güzel bir söz olsun: İyi ki varsın, iyi ki yanımdasın.\n\nSeni, kelimelerin anlatabileceğinden çok seviyorum.`;
+        // Özelleştir: siirler poems.json dosyasından okunur.
+        let poems = [];
+        let lastPoemIndex = -1;
+        const LOVE_LETTER = `Canım Sevdiceğim,\n\nBugün senin günün. Dünyaya geldiğin günün bize kattığı güzellikleri kutluyor, yeni yaşında her şeyin sana yakıştığı bir yolculuk diliyorum.\n\nSeninle paylaşılan her an daha anlamlı, her gülüşün daha sıcak, her dileğin daha ulaşılır olsun. Bu buketteki her çiçek sana sevgimi, sana olan inancımı ve içten dileklerimi taşısın.\n\nİyi ki doğdun, iyi ki varsın.\n\nNice mutlu ve güzel yaşlara.`;
 
         // Harici ses istersen Web Audio yerine burada kendi MP3 URL'ini kullanabilirsin.
         const bouquet = document.getElementById("bouquet");
@@ -670,18 +735,21 @@
         let activeOscillators = [];
         let lastParticleAt = 0;
 
-        // Toplam 10 çiçek: 5 Mor Lavanta + 5 Kırmızı Sümbül.
+        // Toplam 13 çiçek: 5 Mor Lavanta + 5 Kırmızı Sümbül + 3 Şarap Kırmızısı Gül.
         const flowers = [
+            { type: "rose", angle: -34, h: "43vmin", delay: "0.3s", z: 5 },
             { type: "lavender", angle: -28, h: "56vmin", delay: "0.2s", z: 3 },
             { type: "lavender", angle: -13, h: "63vmin", delay: "0.4s", z: 4 },
             { type: "lavender", angle: 2, h: "66vmin", delay: "0.1s", z: 2 },
             { type: "lavender", angle: 16, h: "62vmin", delay: "0.5s", z: 4 },
             { type: "lavender", angle: 29, h: "55vmin", delay: "0.3s", z: 3 },
+            { type: "rose", angle: 35, h: "42vmin", delay: "0.5s", z: 5 },
             { type: "hyacinth", angle: -21, h: "48vmin", delay: "0.6s", z: 6 },
             { type: "hyacinth", angle: -9, h: "53vmin", delay: "0.8s", z: 8 },
             { type: "hyacinth", angle: 0, h: "57vmin", delay: "0.7s", z: 10 },
             { type: "hyacinth", angle: 10, h: "52vmin", delay: "0.9s", z: 8 },
-            { type: "hyacinth", angle: 22, h: "47vmin", delay: "1.0s", z: 6 }
+            { type: "hyacinth", angle: 22, h: "47vmin", delay: "1.0s", z: 6 },
+            { type: "rose", angle: 7, h: "46vmin", delay: "1.1s", z: 9 }
         ];
 
         flowers.forEach((flower, index) => {
@@ -689,7 +757,7 @@
             container.className = "stem-container";
             container.tabIndex = 0;
             container.setAttribute("role", "button");
-            container.setAttribute("aria-label", `${flower.type === "hyacinth" ? "Kırmızı sümbül" : "Mor lavanta"}: notu aç`);
+            container.setAttribute("aria-label", `${flower.type === "rose" ? "Şarap kırmızısı gül" : flower.type === "hyacinth" ? "Kırmızı sümbül" : "Mor lavanta"}: notu aç`);
             container.style.setProperty("--angle", `${flower.angle}deg`);
             container.style.setProperty("--h", flower.h);
             container.style.setProperty("--delay", flower.delay);
@@ -711,7 +779,15 @@
             stem.append(leafLeft, leafRight);
 
             const head = document.createElement("div");
-            if (flower.type === "hyacinth") {
+            if (flower.type === "rose") {
+                head.className = "rose-head";
+                head.style.setProperty("--f-delay", `${1.7 + (index % 3) * .25}s`);
+                for (let petalIndex = 0; petalIndex < 5; petalIndex++) {
+                    const petal = document.createElement("span");
+                    petal.className = "rose-petal";
+                    head.appendChild(petal);
+                }
+            } else if (flower.type === "hyacinth") {
                 head.className = "hyacinth-head";
                 for (let row = 0; row < 9; row++) {
                     const count = row === 0 ? 1 : (row < 3 ? 2 : 3);
@@ -746,7 +822,7 @@
             stem.appendChild(head);
             container.appendChild(stem);
             container.addEventListener("click", () => openModal(
-                flower.type === "hyacinth" ? "Kırmızı Sümbül" : "Mor Lavanta",
+                flower.type === "rose" ? "Şarap Kırmızısı Gül" : flower.type === "hyacinth" ? "Kırmızı Sümbül" : "Mor Lavanta",
                 FLOWER_NOTES[index],
                 container
             ));
@@ -776,8 +852,43 @@
             }
         }
 
-        document.getElementById("ribbon").addEventListener("click", event => {
-            openModal("Sana küçük bir mektup", LOVE_LETTER, event.currentTarget);
+        async function loadPoems() {
+            if (poems.length) return poems;
+            try {
+                const response = await fetch("./poems.json", { cache: "no-store" });
+                if (!response.ok) throw new Error(`Şiirler yüklenemedi (${response.status})`);
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error("poems.json bir dizi içermeli");
+                poems = data.filter(poem =>
+                    poem && typeof poem.title === "string" && typeof poem.text === "string"
+                );
+            } catch (error) {
+                console.warn(error);
+            }
+            return poems;
+        }
+
+        async function getNextPoem() {
+            await loadPoems();
+            if (!poems.length) {
+                return { title: "Sana küçük bir mektup", text: LOVE_LETTER };
+            }
+
+            let nextIndex;
+            if (poems.length === 1) {
+                nextIndex = 0;
+            } else {
+                do {
+                    nextIndex = Math.floor(Math.random() * poems.length);
+                } while (nextIndex === lastPoemIndex);
+            }
+            lastPoemIndex = nextIndex;
+            return poems[nextIndex];
+        }
+
+        document.getElementById("ribbon").addEventListener("click", async event => {
+            const poem = await getNextPoem();
+            openModal(poem.title, poem.text, event.currentTarget);
         });
         modalClose.addEventListener("click", closeModal);
         modalBackdrop.addEventListener("click", event => {
@@ -807,6 +918,18 @@
             night.appendChild(meteor);
         }
 
+        for (let i = 0; i < 18; i++) {
+            const firefly = document.createElement("i");
+            firefly.className = "firefly";
+            firefly.style.setProperty("--x", `${8 + Math.random() * 84}%`);
+            firefly.style.setProperty("--y", `${18 + Math.random() * 68}%`);
+            firefly.style.setProperty("--dx", `${(Math.random() - .5) * 90}px`);
+            firefly.style.setProperty("--dy", `${(Math.random() - .5) * 65}px`);
+            firefly.style.setProperty("--duration", `${4 + Math.random() * 5}s`);
+            firefly.style.setProperty("--delay", `${-Math.random() * 8}s`);
+            document.body.appendChild(firefly);
+        }
+
         for (let i = 0; i < 30; i++) {
             const sparkle = document.createElement("i");
             sparkle.className = "ambient-sparkle";
@@ -818,7 +941,7 @@
             document.body.appendChild(sparkle);
         }
 
-        const petalColors = ["#ff4d6d", "#c77dff", "#e7a6ff", "#ed315d"];
+        const petalColors = ["#ff4d6d", "#c77dff", "#e7a6ff", "#ed315d", "#8f0024", "#d92d53"];
         function addFallingPetal() {
             const petal = document.createElement("i");
             petal.className = "petal";
@@ -835,7 +958,7 @@
         }
         setInterval(addFallingPetal, 3200);
 
-        const loveWords = ["Love", "Te quiero", "愛してる", "사랑해", "Je t’aime", "Ti amo"];
+        const loveWords = ["Mutlu yıllar", "Feliz cumpleaños", "Happy Birthday", "お誕生日おめでとう", "생일 축하해", "Joyeux anniversaire"];
         const loveWordPositions = [
             { left: "50%", top: "27%" },
             { left: "73%", top: "35%" },
@@ -871,7 +994,7 @@
             document.body.appendChild(word);
             if (!isFinal) word.addEventListener("animationend", () => word.remove(), { once: true });
         }
-        setTimeout(() => showLoveWord("Seni çok seviyorum", true), 5000);
+        setTimeout(() => showLoveWord("Doğum günün kutlu olsun", true), 5000);
         setTimeout(() => {
             const showNextLoveWord = () => {
                 showLoveWord(loveWords[loveWordIndex % loveWords.length], false);
@@ -882,18 +1005,8 @@
         }, 6200);
 
         function updateCounter() {
-            const start = new Date(START_DATE);
-            if (Number.isNaN(start.getTime())) {
-                document.getElementById("elapsedTime").textContent = "başlangıç tarihini kontrol et";
-                return;
-            }
-            const elapsedSeconds = Math.max(0, Math.floor((Date.now() - start.getTime()) / 1000));
-            const days = Math.floor(elapsedSeconds / 86400);
-            const hours = Math.floor((elapsedSeconds % 86400) / 3600);
-            const minutes = Math.floor((elapsedSeconds % 3600) / 60);
-            const seconds = elapsedSeconds % 60;
             document.getElementById("elapsedTime").textContent =
-                `${days} gün · ${String(hours).padStart(2, "0")} saat · ${String(minutes).padStart(2, "0")} dakika · ${String(seconds).padStart(2, "0")} saniye`;
+                "Nice mutlu, sağlıklı ve sevgi dolu yaşlara";
         }
         updateCounter();
         setInterval(updateCounter, 1000);
